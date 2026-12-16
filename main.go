@@ -18,6 +18,8 @@ import (
 	_ "github.com/lib/pq"
 
 	"github.com/arayakim/chirpy/internal/auth"
+
+	"sort"
 )
 
 type apiConfig struct {
@@ -298,6 +300,18 @@ func (cfg *apiConfig) handlerGetChirps(w http.ResponseWriter, r *http.Request) {
 		}
 
 		chirps = append(chirps, chirp)
+	}
+
+	sortOrder := r.URL.Query().Get("sort")
+
+	if sortOrder == "desc" {
+		sort.Slice(chirps, func(i, j int) bool {
+			return chirps[i].CreatedAt.After(chirps[j].CreatedAt)
+		})
+	} else {
+		sort.Slice(chirps, func(i, j int) bool {
+			return chirps[i].CreatedAt.Before(chirps[j].CreatedAt)
+		})
 	}
 
 	respondWithJSON(w, http.StatusOK, chirps)
