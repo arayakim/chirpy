@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"strings"
 	"sync/atomic"
 )
 
@@ -78,9 +79,24 @@ func handlerValidateChirp(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	respondWithJSON(w, http.StatusOK, map[string]bool{
-		"valid": true,
+	cleanedBody := replaceProfaneWords(params.Body)
+
+	respondWithJSON(w, http.StatusOK, map[string]string{
+		"cleaned_body": cleanedBody,
 	})
+}
+
+func replaceProfaneWords(text string) string {
+	words := strings.Split(text, " ")
+
+	for i, word := range words {
+		switch strings.ToLower(word) {
+		case "kerfuffle", "sharbert", "fornax":
+			words[i] = "****"
+		}
+	}
+
+	return strings.Join(words, " ")
 }
 
 func main() {
